@@ -162,7 +162,7 @@ double __wrap_log2(double x) { return log2(x); }
 // glibc's when present so we keep the vDSO fast path on modern systems; on
 // glibc < 2.25 issue the raw syscall ourselves. The kernel syscall has existed
 // since Linux 3.17; on older kernels syscall() returns -1/ENOSYS, which all
-// callers (BoringSSL, c-ares, highway) handle by falling back to /dev/urandom.
+// callers (BoringSSL, highway) handle by falling back to /dev/urandom.
 ssize_t __wrap_getrandom(void* buf, size_t buflen, unsigned int flags)
 {
     using gr_fn = ssize_t (*)(void*, size_t, unsigned int);
@@ -462,18 +462,15 @@ extern "C" int __wrap_posix_spawn_file_actions_addchdir_np(posix_spawn_file_acti
 // __libc_start_main: 2.34 dropped the init/fini contract (crt1.o passes
 // NULL). The 2.2.5 compat symbol on ≥ 2.34 ignores init and walks
 // DT_INIT_ARRAY itself; on < 2.34 it calls init, so supply a walker that
-// reproduces what the now-absent __libc_csu_init did.
+// reproduces what the now-absent __libc_csu_init did. As there, not the
+// preinit array: the dynamic linker has run it.
 extern "C" {
-extern void (*__preinit_array_start[])(int, char**, char**) __attribute__((weak));
-extern void (*__preinit_array_end[])(int, char**, char**) __attribute__((weak));
 extern void (*__init_array_start[])(int, char**, char**) __attribute__((weak));
 extern void (*__init_array_end[])(int, char**, char**) __attribute__((weak));
 extern void _init() __attribute__((weak));
 }
 static int bun_libc_csu_init(int argc, char** argv, char** envp)
 {
-    for (auto f = __preinit_array_start; f < __preinit_array_end; ++f)
-        (*f)(argc, argv, envp);
     if (&_init) _init();
     for (auto f = __init_array_start; f < __init_array_end; ++f)
         (*f)(argc, argv, envp);

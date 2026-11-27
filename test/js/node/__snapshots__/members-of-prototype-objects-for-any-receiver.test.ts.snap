@@ -253,7 +253,8 @@ node:stream.Readable.prototype compose()
   throws TypeError ERR_INVALID_ARG_TYPE: The "body" argument must be of type function or an instance of Blob, ReadableStream, WritableStream, Stream, Iterable, AsyncIterable, or Promise or { readable, writable } pair. Received an instance of Object <- {}, a proxy of {}
   throws TypeError ERR_INVALID_ARG_TYPE: The "body" argument must be of type function or an instance of Blob, ReadableStream, WritableStream, Stream, Iterable, AsyncIterable, or Promise or { readable, writable } pair. Received [Object: null prototype] {} <- an object without a prototype
   throws TypeError ERR_INVALID_ARG_TYPE: The "body" argument must be of type function or an instance of Blob, ReadableStream, WritableStream, Stream, Iterable, AsyncIterable, or Promise or { readable, writable } pair. Received an instance of Other <- an instance of another class
-  throws TypeError ERR_INVALID_ARG_VALUE: The argument 'streams[0]' must be readable. Received Readable { destroy: [Function: destroy], _undestroy: [Function: undestroy], _destroy: [Function], push: [Function], unshift: [Function], isPaused: [Function], setEncoding: [Function], read: [Function], _read: [Function], pipe: [Function], unpipe: [Function], on: [Function], addListener: [Function], removeListener: [Function], off: [Function], removeAllListeners: [Function], resume: [Function], pause: [Function], wrap: [Function], iterator: [Function], compose: [Function: compose], readable: [Getter/Setter], readableDidRead: [Getter], readableAborted: [Getter], readableHighWaterMark: [Getter], readableBuffer: [Getter], readableFlowing: [Getter/Setter], readableLength: [Getter], readableObjectMode: [Getter], readableEncoding: [Getter], errored: [Getter], closed: [Getter], destroyed: [Getter/Setter], readableEnded: [Getter], drop: [Function], filter: [Function], flatMap: [Function], map: [Function], take: [Function], every: [Function], forEach: [Function], reduce: [Function], toArray: [Function], some: [Function], find: [Function], [Symbol(nodejs.rejection)]: [Function], [Symbol(Symbol.asyncDispose)]: [Function], [Symbol(Symbol.asyncIterator)]: [Function], [Symbol(Stream.toAsyncStreamable)]: [Function], eventNames: [Function: eventNames], setMaxListeners: [Function: setMaxListeners], getMaxListeners: [Function: getMaxListeners], emit: [Function: emit], prependListener: [Function: prependListener], once: [Function: once], prependOnceListener: [Function: prependOnceListener], listeners: [Function: listeners], rawListeners: [Function: rawListeners], listenerCount: [Function: listenerCount], _eventsCount: 0, [Symbol(kCapture)]: false } <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError ERR_INVALID_ARG_VALUE: The argument 'streams[0]' must be readable. Received Readable { destroy: [Function: destroy], _undestroy: [Function: undestroy], _destroy: [Function], push: [Function], unshift: [Function], isPaused: [Function], setEncoding: [Function], read: [Function], _read: [Function], pipe: [Function], unpipe: [Function], on: [Function], addListener: [Function], removeListener: [Function], off: [Function], removeAllListeners: [Function], resume: [Function], pause: [Function], wrap: [Function], iterator: [Function], compose: [Function: compose], readable: [Getter/Setter], readableDidRead: [Getter], readableAborted: [Getter], readableHighWaterMark: [Getter], readableBuffer: [Getter], readableFlowing: [Getter/Setter], readableLength: [Getter], readableObjectMode: [Getter], readableEncoding: [Getter], errored: [Getter], closed: [Getter], destroyed: [Getter/Setter], readableEnded: [Getter], drop: [Function], filter: [Function], flatMap: [Function], map: [Function], take: [Function], every: [Function], forEach: [Function], reduce: [Function], toArray: [Function], some: [Function], find: [Function], [Symbol(nodejs.rejection)]: [Function], [Symbol(Symbol.asyncDispose)]: [Function], [Symbol(Symbol.asyncIterator)]: [Function], [Symbol(Stream.toAsyncStreamable)]: [Function], eventNames: [Function: eventNames], setMaxListeners: [Function: setMaxListeners], getMaxListeners: [Function: getMaxListeners], emit: [Function: emit], prependListener: [Function: prependListener], once: [Function: once], prependOnceListener: [Function: prependOnceListener], listeners: [Function: listeners], rawListeners: [Function: rawListeners], listenerCount: [Function: listenerCount], _eventsCount: 0, [Symbol(kCapture)]: false } <- an heir of the prototype object, a proxy of such an heir
+  throws TypeError ERR_INVALID_ARG_VALUE: The argument 'streams[0]' must be readable. Received Readable { destroy: [Function: destroy], _undestroy: [Function: undestroy], _destroy: [Function], push: [Function], unshift: [Function], isPaused: [Function], setEncoding: [Function], read: [Function], _read: [Function], pipe: [Function], unpipe: [Function], on: [Function], addListener: [Function], removeListener: [Function], off: [Function], removeAllListeners: [Function], resume: [Function], pause: [Function], wrap: [Function], iterator: [Function], compose: [Function: compose], [Symbol(nodejs.rejection)]: [Function], [Symbol(Symbol.asyncDispose)]: [Function], [Symbol(Symbol.asyncIterator)]: [Function], [Symbol(Stream.toAsyncStreamable)]: [Function], eventNames: [Function: eventNames], setMaxListeners: [Function: setMaxListeners], getMaxListeners: [Function: getMaxListeners], emit: [Function: emit], prependListener: [Function: prependListener], once: [Function: once], prependOnceListener: [Function: prependOnceListener], listeners: [Function: listeners], rawListeners: [Function: rawListeners], listenerCount: [Function: listenerCount], _eventsCount: 0, [Symbol(kCapture)]: false } <- the prototype object
   throws TypeError ERR_INVALID_ARG_TYPE: The "body" argument must be of type function or an instance of Blob, ReadableStream, WritableStream, Stream, Iterable, AsyncIterable, or Promise or { readable, writable } pair. Received type number (7) <- a number
   throws TypeError ERR_INVALID_ARG_TYPE: The "body" argument must be of type function or an instance of Blob, ReadableStream, WritableStream, Stream, Iterable, AsyncIterable, or Promise or { readable, writable } pair. Received undefined <- a string, undefined
   throws TypeError ERR_INVALID_ARG_TYPE: The "body" argument must be of type function or an instance of Blob, ReadableStream, WritableStream, Stream, Iterable, AsyncIterable, or Promise or { readable, writable } pair. Received null <- null
@@ -3885,7 +3886,7 @@ node:dns.Resolver.prototype resolveSoa()
 node:dns.Resolver.prototype resolveSoa("a", 1)
   throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received type number (1) <- every receiver
 node:dns.Resolver.prototype reverse()
-  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received undefined <- every receiver
+  throws TypeError ERR_INVALID_ARG_TYPE: The "name" argument must be of type string. Received undefined <- every receiver
 node:dns.Resolver.prototype reverse("a", 1)
   throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received type number (1) <- every receiver
 node:dns.Resolver.prototype setLocalAddress()
@@ -4051,7 +4052,7 @@ node:dns.promises.Resolver.prototype resolveTxt("a", 1)
   throws TypeError: "text" is not an Object. <- a string
   throws TypeError: null is not an Object. <- null
 node:dns.promises.Resolver.prototype reverse()
-  throws TypeError ERR_INVALID_ARG_TYPE: The "ip" argument must be of type string. Received undefined <- every object, undefined
+  throws TypeError ERR_INVALID_ARG_TYPE: The "name" argument must be of type string. Received undefined <- every object, undefined
   throws TypeError: 7 is not an Object. <- a number
   throws TypeError: "text" is not an Object. <- a string
   throws TypeError: null is not an Object. <- null
@@ -5935,6 +5936,76 @@ node:tty.ReadStream.prototype setRawMode("a", 1)
   throws TypeError: fd must be a number, stores [rawModeState] <- every object
   throws TypeError: Attempted to assign to readonly property. <- a number, a string
   throws TypeError: Cannot access property of undefined or null <- undefined, null
+node:tty.ReadStream.prototype _destroy()
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.ReadStream.prototype _destroy("a", 1)
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _destroy()
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _destroy("a", 1)
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _refreshSize()
+  undefined <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _refreshSize("a", 1)
+  undefined <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype clearLine()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  true <- undefined, null
+node:tty.WriteStream.prototype clearLine("a", 1)
+  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received type number (1) <- every receiver
+node:tty.WriteStream.prototype clearScreenDown()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  true <- undefined, null
+node:tty.WriteStream.prototype clearScreenDown("a", 1)
+  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received type string ('a') <- every receiver
+node:tty.WriteStream.prototype cursorTo()
+  true <- every receiver
+node:tty.WriteStream.prototype cursorTo("a", 1)
+  throws TypeError ERR_INVALID_CURSOR_POS: Cannot set cursor row without setting its column <- every object, a number, a string
+  true <- undefined, null
+node:tty.WriteStream.prototype getColorDepth()
+  number <- every receiver
+node:tty.WriteStream.prototype getColorDepth("a", 1)
+  throws TypeError: "a" is not an Object. <- every receiver
+node:tty.WriteStream.prototype getWindowSize()
+  object Array <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype getWindowSize("a", 1)
+  object Array <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype hasColors()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  false <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype hasColors("a", 1)
+  throws TypeError ERR_INVALID_ARG_TYPE: The "count" argument must be of type number. Received type string ('a') <- every receiver
+node:tty.WriteStream.prototype moveCursor()
+  true <- every receiver
+node:tty.WriteStream.prototype moveCursor("a", 1)
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  true <- undefined, null
+node:tty.WriteStream.prototype [Symbol.asyncIterator]()
+  object  <- every receiver
+node:tty.WriteStream.prototype [Symbol.asyncIterator]("a", 1)
+  object  <- every receiver
 "
 `;
 
@@ -5965,6 +6036,76 @@ node:tty.ReadStream.prototype setRawMode("a", 1)
   throws Error: setRawMode failed because it was called on something that is not a TTY <- an heir of the prototype object, a proxy of such an heir, the prototype object
   throws TypeError: undefined is not an object <- undefined
   throws TypeError: null is not an object <- null
+node:tty.ReadStream.prototype _destroy()
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.ReadStream.prototype _destroy("a", 1)
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _destroy()
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _destroy("a", 1)
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _refreshSize()
+  undefined <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype _refreshSize("a", 1)
+  undefined <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype clearLine()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  true <- undefined, null
+node:tty.WriteStream.prototype clearLine("a", 1)
+  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received type number (1) <- every receiver
+node:tty.WriteStream.prototype clearScreenDown()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  true <- undefined, null
+node:tty.WriteStream.prototype clearScreenDown("a", 1)
+  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received type string ('a') <- every receiver
+node:tty.WriteStream.prototype cursorTo()
+  true <- every receiver
+node:tty.WriteStream.prototype cursorTo("a", 1)
+  throws TypeError ERR_INVALID_CURSOR_POS: Cannot set cursor row without setting its column <- every object, a number, a string
+  true <- undefined, null
+node:tty.WriteStream.prototype getColorDepth()
+  number <- every receiver
+node:tty.WriteStream.prototype getColorDepth("a", 1)
+  number <- every receiver
+node:tty.WriteStream.prototype getWindowSize()
+  object Array <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype getWindowSize("a", 1)
+  object Array <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype hasColors()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  false <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:tty.WriteStream.prototype hasColors("a", 1)
+  throws TypeError ERR_INVALID_ARG_TYPE: The "count" argument must be of type number. Received type string ('a') <- every receiver
+node:tty.WriteStream.prototype moveCursor()
+  true <- every receiver
+node:tty.WriteStream.prototype moveCursor("a", 1)
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  true <- undefined, null
+node:tty.WriteStream.prototype [Symbol.asyncIterator]()
+  object  <- every receiver
+node:tty.WriteStream.prototype [Symbol.asyncIterator]("a", 1)
+  object  <- every receiver
 "
 `;
 
@@ -6508,15 +6649,9 @@ node:async_hooks.AsyncResource.prototype bind("a", 1)
 
 exports[`members of the prototype objects of node:diagnostics_channel 1`] = `
 "node:diagnostics_channel.Channel.prototype subscribe()
-  throws TypeError ERR_INVALID_ARG_TYPE: The "subscription" argument must be of type function. Received undefined, stores _subscribers _stores <- {}, an object without a prototype, an instance of another class, a proxy of {}, an heir of the prototype object, a proxy of such an heir
-  throws RangeError: Maximum call stack size exceeded., stores _subscribers _stores <- the prototype object
-  throws TypeError: Attempted to assign to readonly property. <- a number, a string
-  throws TypeError: Cannot set prototype of undefined or null <- undefined, null
+  throws TypeError ERR_INVALID_ARG_TYPE: The "subscription" argument must be of type function. Received undefined <- every receiver
 node:diagnostics_channel.Channel.prototype subscribe("a", 1)
-  throws TypeError ERR_INVALID_ARG_TYPE: The "subscription" argument must be of type function. Received type string ('a'), stores _subscribers _stores <- {}, an object without a prototype, an instance of another class, a proxy of {}, an heir of the prototype object, a proxy of such an heir
-  throws RangeError: Maximum call stack size exceeded., stores _subscribers _stores <- the prototype object
-  throws TypeError: Attempted to assign to readonly property. <- a number, a string
-  throws TypeError: Cannot set prototype of undefined or null <- undefined, null
+  throws TypeError ERR_INVALID_ARG_TYPE: The "subscription" argument must be of type function. Received type string ('a') <- every receiver
 node:diagnostics_channel.Channel.prototype unsubscribe()
   false <- every receiver
 node:diagnostics_channel.Channel.prototype unsubscribe("a", 1)
@@ -6545,32 +6680,96 @@ node:diagnostics_channel.Channel.prototype runStores()
   throws TypeError: what is called is not a function <- every receiver
 node:diagnostics_channel.Channel.prototype runStores("a", 1)
   throws TypeError: what is called is not a function <- every receiver
+node:diagnostics_channel.Channel.prototype withStoreScope()
+  object Object <- every receiver
+node:diagnostics_channel.Channel.prototype withStoreScope("a", 1)
+  object Object <- every receiver
+node:diagnostics_channel.BoundedChannel.prototype hasSubscribers, read
+  undefined <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:diagnostics_channel.BoundedChannel.prototype subscribe()
+  throws TypeError: Cannot destructure property 'start' from null or undefined value <- every receiver
+node:diagnostics_channel.BoundedChannel.prototype subscribe("a", 1)
+  undefined <- every receiver
+node:diagnostics_channel.BoundedChannel.prototype unsubscribe()
+  throws TypeError: Cannot destructure property 'start' from null or undefined value <- every receiver
+node:diagnostics_channel.BoundedChannel.prototype unsubscribe("a", 1)
+  true <- every receiver
+node:diagnostics_channel.BoundedChannel.prototype withScope()
+  object BoundedChannelScope <- every object, a number, a string
+  throws TypeError: undefined is not an object (near '...constructor(boundedChannel, con...') <- undefined
+  throws TypeError: null is not an object (near '...constructor(boundedChannel, con...') <- null
+node:diagnostics_channel.BoundedChannel.prototype withScope("a", 1)
+  object BoundedChannelScope <- every object, a number, a string
+  throws TypeError: undefined is not an object (near '...constructor(boundedChannel, con...') <- undefined
+  throws TypeError: null is not an object (near '...constructor(boundedChannel, con...') <- null
+node:diagnostics_channel.BoundedChannel.prototype run()
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+node:diagnostics_channel.BoundedChannel.prototype run("a", 1)
+  throws TypeError: what is called is not a function <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+what is above object 1 start, read
+  throws TypeError: Cannot access invalid private field <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+what is above object 1 end, read
+  throws TypeError: Cannot access invalid private field <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+what is above object 1 asyncStart, read
+  throws TypeError: Cannot access invalid private field <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+what is above object 1 asyncEnd, read
+  throws TypeError: Cannot access invalid private field <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
+what is above object 1 hasSubscribers, read
+  throws TypeError: Cannot access invalid private field <- every object, a number, a string
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 what is above object 1 subscribe()
-  throws TypeError: undefined is not an object <- every receiver
+  throws TypeError: Cannot destructure property 'start' from null or undefined value <- every receiver
 what is above object 1 subscribe("a", 1)
   undefined <- every receiver
 what is above object 1 unsubscribe()
-  throws TypeError: undefined is not an object <- every receiver
+  throws TypeError: Cannot destructure property 'start' from null or undefined value <- every receiver
 what is above object 1 unsubscribe("a", 1)
   true <- every receiver
 what is above object 1 traceSync()
-  throws TypeError: undefined is not an object <- every object, a number, a string
-  throws TypeError: Cannot destructure property 'start' from null or undefined value <- undefined, null
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: Cannot access invalid private field <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 what is above object 1 traceSync("a", 1)
-  throws TypeError: undefined is not an object <- every object, a number, a string
-  throws TypeError: Cannot destructure property 'start' from null or undefined value <- undefined, null
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: Cannot access invalid private field <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 what is above object 1 tracePromise()
-  throws TypeError: undefined is not an object <- every object, a number, a string
-  throws TypeError: Cannot destructure property 'start' from null or undefined value <- undefined, null
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: Cannot access invalid private field <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 what is above object 1 tracePromise("a", 1)
-  throws TypeError: undefined is not an object <- every object, a number, a string
-  throws TypeError: Cannot destructure property 'start' from null or undefined value <- undefined, null
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: Cannot access invalid private field <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 what is above object 1 traceCallback()
-  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received undefined <- every object, a number, a string
-  throws TypeError: Cannot destructure property 'start' from null or undefined value <- undefined, null
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: Cannot access invalid private field <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 what is above object 1 traceCallback("a", 1)
-  throws TypeError ERR_INVALID_ARG_TYPE: The "callback" argument must be of type function. Received undefined <- every object, a number, a string
-  throws TypeError: Cannot destructure property 'start' from null or undefined value <- undefined, null
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: Cannot access invalid private field <- an heir of the prototype object, a proxy of such an heir, the prototype object
+  throws TypeError: undefined is not an object <- undefined
+  throws TypeError: null is not an object <- null
 "
 `;
 
@@ -6681,11 +6880,35 @@ node:inspector.console.Console.prototype log("a", 1)
   throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
   throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
   throws TypeError: null is not an object <- null
+node:inspector.console.Console.prototype info()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
+  throws TypeError: null is not an object <- null
+node:inspector.console.Console.prototype info("a", 1)
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
+  throws TypeError: null is not an object <- null
+node:inspector.console.Console.prototype debug()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
+  throws TypeError: null is not an object <- null
+node:inspector.console.Console.prototype debug("a", 1)
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
+  throws TypeError: null is not an object <- null
 node:inspector.console.Console.prototype warn()
   throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
   throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
   throws TypeError: null is not an object <- null
 node:inspector.console.Console.prototype warn("a", 1)
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
+  throws TypeError: null is not an object <- null
+node:inspector.console.Console.prototype error()
+  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
+  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
+  throws TypeError: null is not an object <- null
+node:inspector.console.Console.prototype error("a", 1)
   throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
   throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
   throws TypeError: null is not an object <- null
@@ -6767,35 +6990,11 @@ node:inspector.console.Console.prototype table()
   throws TypeError: null is not an object <- null
 node:inspector.console.Console.prototype table("a", 1)
   throws TypeError ERR_INVALID_ARG_TYPE: The "properties" argument must be an instance of Array. Received type number (1) <- every receiver
-node:inspector.console.Console.prototype debug()
-  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
-  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
-  throws TypeError: null is not an object <- null
-node:inspector.console.Console.prototype debug("a", 1)
-  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
-  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
-  throws TypeError: null is not an object <- null
-node:inspector.console.Console.prototype info()
-  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
-  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
-  throws TypeError: null is not an object <- null
-node:inspector.console.Console.prototype info("a", 1)
-  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
-  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
-  throws TypeError: null is not an object <- null
 node:inspector.console.Console.prototype dirxml()
   throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
   throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
   throws TypeError: null is not an object <- null
 node:inspector.console.Console.prototype dirxml("a", 1)
-  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
-  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
-  throws TypeError: null is not an object <- null
-node:inspector.console.Console.prototype error()
-  throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
-  throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
-  throws TypeError: null is not an object <- null
-node:inspector.console.Console.prototype error("a", 1)
   throws TypeError: what is called is not a function <- {}, an object without a prototype, an instance of another class, a proxy of {}, a number, a string
   throws TypeError: undefined is not an object <- an heir of the prototype object, a proxy of such an heir, the prototype object, undefined
   throws TypeError: null is not an object <- null

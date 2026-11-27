@@ -268,6 +268,7 @@ export const TestRefCounted = b.class({
   rustPath: "crate::bindgen_test::TestRefCounted",
   refCounted: true,
   finalize: true,
+  thisValue: "this_value",
   construct: { args: { value: b.i32.default(0) } },
   internalFields: ["listener"],
   proto: {
@@ -278,7 +279,7 @@ export const TestRefCounted = b.class({
     /** Calls the listener, which may call back into this object, then returns the value. */
     notify: { returns: b.i32, capability: "js", throws: true, passThis: true },
     /** Makes Rust hold a ref until `TestRefCounted.release()`. */
-    keep: {},
+    keep: { passThis: true },
     "@@dispose": {},
     "@@toPrimitive": { returns: b.i32, name: "", rustName: "get_value" },
     valueOrUndefined: { returns: b.i32, invalidThis: "undefined", rustName: "get_value" },
@@ -290,6 +291,8 @@ export const TestRefCounted = b.class({
   static: {
     /** The instance kept by `keep()`, as `[value, finalized]`. */
     kept: { returns: b.array(b.i32) },
+    /** The object of that instance, or `undefined` if it was collected. */
+    keptObject: { returns: b.any, capability: "heap" },
     release: {},
     alive: { returns: b.usize },
     /** `object.value` read through `from_js`, or `null` if `object` is not an instance. */
@@ -405,6 +408,36 @@ export const TestBoundThis = b.class({
   },
 });
 
+const calledByProtoCaller = { returns: b.any, capability: "js", throws: true } as const;
+
+/** `protoCaller`: a call returns `[this, callee, argument count, what the function returned]`. */
+export const TestProtoCaller = b.class({
+  rustPath: "crate::bindgen_test::TestProtoCaller",
+  construct: {},
+  protoCaller: "describe_call",
+  proto: {
+    /** How many calls `describe_call` made. */
+    calls: { getter: b.u32 },
+    first: { ...calledByProtoCaller, args: { first: b.any } },
+    /** How many arguments follow the first. */
+    rest: { ...calledByProtoCaller, args: { first: b.any, rest: b.any.variadic } },
+    fail: calledByProtoCaller,
+  },
+  static: {
+    second: { args: { first: b.i32, second: b.i32 }, returns: b.i32 },
+  },
+});
+
+/** `callInstance` */
+export const TestCallable = b.class({
+  rustPath: "crate::bindgen_test::TestCallable",
+  construct: { args: { value: b.i32 } },
+  callInstance: { args: { other: b.i32 }, returns: b.i32 },
+  proto: {
+    value: { getter: b.i32 },
+  },
+});
+
 /** `rustTraits`, `overridesToJS` and `final: false`. */
 export const TestNonFinal = b.class({
   rustPath: "crate::bindgen_test::TestNonFinal",
@@ -481,10 +514,10 @@ export const readPromisePtr = b.fn({
   args: { context: b.promisePtr("core::sync::atomic::AtomicI32") },
   returns: b.i32,
 });
-/** A new `NativePromiseContext` cell with a pointer to the same static. */
+/** A new `NativePromiseContext` cell with the only ref on a `TestRefCounted` that holds 42. */
 export const makeNativePromiseContext = b.fn({ returns: b.any, capability: "js" });
 export const readNativePromiseContext = b.fn({
-  args: { context: b.nativePromiseContext("core::sync::atomic::AtomicI32") },
+  args: { context: b.nativePromiseContext("crate::bindgen_test::TestRefCounted") },
   returns: b.i32.nullable,
 });
 export const primes = b.value({ returns: b.array(b.u32) });

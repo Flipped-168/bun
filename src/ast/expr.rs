@@ -1822,9 +1822,7 @@ impl Data {
 
                 let item = bump.alloc(E::Class {
                     class_keyword: el.class_keyword,
-                    ts_decorators: el
-                        .ts_decorators
-                        .try_deep_clone_with(|e| e.deep_clone_no_detach(bump, stack_check))?,
+                    ts_decorators: G::deep_clone_decorators(&el.ts_decorators, bump, stack_check)?,
                     class_name: el.class_name,
                     extends: match &el.extends {
                         Some(e) => Some(e.deep_clone_no_detach(bump, stack_check)?),
@@ -1835,6 +1833,7 @@ impl Data {
                     properties,
                     has_decorators: el.has_decorators,
                     should_lower_standard_decorators: el.should_lower_standard_decorators,
+                    assigns_fields_in_constructor: el.assigns_fields_in_constructor,
                     inner_class_ref: el.inner_class_ref,
                 });
                 Ok(Data::EClass(StoreRef::from_bump(item)))
@@ -1863,7 +1862,7 @@ impl Data {
                         .args
                         .try_deep_clone_with(|e| e.deep_clone_no_detach(bump, stack_check))?,
                     optional_chain: el.optional_chain,
-                    is_direct_eval: el.is_direct_eval,
+                    kind: el.kind,
                     close_paren_loc: el.close_paren_loc,
                     can_be_unwrapped_if_unused: el.can_be_unwrapped_if_unused,
                     was_jsx_element: el.was_jsx_element,
@@ -1949,7 +1948,10 @@ impl Data {
             Data::ETemplate(el) => {
                 let item = bump.alloc(E::Template {
                     tag: match &el.tag {
-                        Some(tag) => Some(tag.deep_clone_no_detach(bump, stack_check)?),
+                        Some(tag) => Some(E::TemplateTag {
+                            expr: tag.expr.deep_clone_no_detach(bump, stack_check)?,
+                            kind: tag.kind,
+                        }),
                         None => None,
                     },
                     parts: el.parts,
@@ -2601,8 +2603,7 @@ impl From<bool> for Equality {
 }
 
 // `adt_const_params` (enum const-generic) is nightly-only. Lower to a sealed
-// ZST trait, same pattern as `bun_paths::resolve_path::PlatformT`; callers use
-// `Data::eql::<P, LooseEql>(...)` / `<P, StrictEql>`.
+// ZST trait; callers use `Data::eql::<P, LooseEql>(...)` / `<P, StrictEql>`.
 pub trait EqlKindT: Copy {
     const STRICT: bool;
 }
