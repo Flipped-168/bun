@@ -99,6 +99,19 @@ public:
         return getLazyLoop();
     }
 
+    /* Like get(), but null with errno set if the loop cannot be created. */
+    static Loop *tryGet() {
+        if (!getLazyLoop()) {
+            Loop *loop = (Loop *) us_create_loop(preCb, postCb, sizeof(LoopData));
+            if (!loop) {
+                return nullptr;
+            }
+            getLazyLoop() = loop->init();
+        }
+
+        return getLazyLoop();
+    }
+
     static void freeLoopAtThreadExit() {
         if (getLazyLoop()) {
             getLazyLoop()->free();

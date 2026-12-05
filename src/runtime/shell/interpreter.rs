@@ -626,7 +626,7 @@ impl Interpreter {
                         return Err(err);
                     };
                     bun_core::pretty_errorln!(
-                        "<r><red>error<r>: Failed to run {}<b>{}<r> due to error <b>{}<r>",
+                        "<r><red>error<r>: Failed to run {}<b>{}<r>: <b>{}<r>",
                         what,
                         bstr::BStr::new(label),
                         bstr::BStr::new(errstr),
@@ -661,6 +661,10 @@ impl Interpreter {
         // ── tick until done ────────────────────────────────────────────────
         while !interp.flags.get().done() {
             mini.tick_once(core::ptr::null_mut());
+            // `tick_once` doesn't poll while a task is queued, and `yes` queues itself again.
+            if mini.has_tasks() {
+                mini.loop_.tick_without_idle();
+            }
         }
 
         Ok(interp.exit_code.get().expect("exit_code set by finish()"))
@@ -1242,7 +1246,6 @@ impl Interpreter {
         self.child_done(parent, id, 1)
     }
 
-    /// Runs JS, which can turn the event loop and free any node of the script.
     pub(crate) fn reject(&self, (reject, error): Rejection) {
         let global_this = self
             .global_this_ref()
