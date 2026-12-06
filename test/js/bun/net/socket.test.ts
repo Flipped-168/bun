@@ -2024,13 +2024,15 @@ describe("TLS write() that ends short while another TLS socket is stalled", () =
         if (!socket.data.stalled) peerClosed.resolve();
       },
     };
+    const opened = new Set<object>();
     const side = (handlers: typeof writer | typeof reader) => ({
       data() {},
       error() {},
       ...handlers,
       open(socket: Socket<Pair>) {
-        // The first connection is the stalled pair.
-        socket.data ??= { stalled: sockets.length < 2 };
+        // The first connection is the stalled pair. Its reader opens after the handshake, maybe after the next writer.
+        socket.data ??= { stalled: !opened.has(handlers) };
+        opened.add(handlers);
         sockets.push(socket);
       },
     });
@@ -2461,7 +2463,7 @@ it.each([
     while (sweeps < 8 && !heard.length) {
       const before = read;
       peer.write("still here");
-      for (let turn = 0; turn < 1000 && read === before; turn++) await new Promise(resolve => setImmediate(resolve));
+      while (read === before && !heard.length) await new Promise(resolve => setImmediate(resolve));
       sweeps++;
       sweepSocketTimers(1);
     }
