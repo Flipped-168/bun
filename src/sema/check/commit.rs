@@ -1580,9 +1580,8 @@ impl<'s> Checker<'_, 's> {
         // The last round's task commits once, when it ends. See `is_commit_due`. It's never discarded.
         let commits_later = self.task.is_trusted() && !is_last && !self.task.was_discarded();
         let is_kept = commits_later || self.commit(true);
-        // Before the file counts as checked: the task that is first after it reads them.
+        // Before the file counts as checked: the task that is first after it reads it.
         if is_kept && !commits_later {
-            (self.p).note_clones_created(self.clones_created.get_mut());
             self.publish_exporting_modules();
         }
         self.end_evaluations();
