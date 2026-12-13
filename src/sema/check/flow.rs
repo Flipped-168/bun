@@ -3,7 +3,6 @@
 
 use super::decl::Predicate;
 use super::errors::Container;
-use super::expr::TargetKind;
 use super::related::FileSpan;
 use super::shape::UntypedProperty;
 use super::unions::Growth;
@@ -12,6 +11,8 @@ use crate::bind::{
     Decl, Flow, FlowId, FlowTarget, FnOwner, MAX_FLOW_DEPTH, MemberOwner, Parent, PatParent,
     SymbolId, UNREACHABLE, entered_clauses,
 };
+use crate::check::relate::RelationSide;
+use crate::check::services::SignatureKind;
 use crate::util::{FxHashSet, SharedSort};
 use bun_sort::{SortByNumber, number_of_pair};
 use smallvec::{SmallVec, smallvec};
@@ -111,9 +112,6 @@ pub(super) struct Reference {
     /// Without an expression: the pattern, function or name it is, or the parent of the node
     /// synthesized for it.
     node: Node,
-    /// True if `writeFlowCacheKey` reaches its root and has a key for it. It has none for `super`,
-    /// `import.meta` or `new.target`. See `has_flow_reference_key`.
-    has_key: bool,
     /// How many steps of `path` are inside the outermost comma, `satisfies` or assignment in the
     /// reference, which is where `writeFlowCacheKey` fails. `usize::MAX` if there's none.
     unkeyed: usize,
@@ -132,6 +130,16 @@ pub(super) struct Reference {
 }
 
 impl Reference {
+    /// True if `writeFlowCacheKey` reaches its root and has a key for it. It has none for `super`,
+    /// `import.meta` or `new.target`. See `has_flow_reference_key`.
+    fn has_key(&self) -> bool {
+        self.unkeyed == usize::MAX
+            && !matches!(
+                self.root,
+                Root::Super | Root::ImportMeta | Root::NewTarget(_) | Root::Other
+            )
+    }
+
     /// A hash of `path` that agrees with `==`.
     fn path_key(&self) -> u64 {
         self.path.iter().fold(0, |key: u64, step| {
@@ -147,7 +155,6 @@ impl Reference {
     /// `x`, `this`, `x.a.b`: two of them that are equal match the same expressions.
     fn is_plain_chain(&self) -> bool {
         matches!(self.root, Root::Symbol(_) | Root::This)
-            && self.has_key
             && self.unresolved.get() == 0
             && (self.unkeyed, self.satisfies, self.assigned) == (usize::MAX, usize::MAX, usize::MAX)
             && self.accesses == self.path.len()
@@ -173,7 +180,6 @@ impl Reference {
             unresolved: std::cell::Cell::new(0),
             at: ExprId::NONE,
             node,
-            has_key: true,
             unkeyed: usize::MAX,
             satisfies: usize::MAX,
             assigned: usize::MAX,
@@ -711,6 +717,24 @@ enum ExhaustiveState {
     Computing,
     False,
     True,
+}
+
+/// How much of the type of a `switch` expression the cases cover.
+#[derive(Copy, Clone)]
+enum SwitchCoverage {
+    Partial,
+    Exhaustive,
+    /// A query was rejected, which never happens in tsgo.
+    Unresolved,
+}
+
+impl SwitchCoverage {
+    fn exhaustive_if(is_exhaustive: bool) -> SwitchCoverage {
+        match is_exhaustive {
+            true => SwitchCoverage::Exhaustive,
+            false => SwitchCoverage::Partial,
+        }
+    }
 }
 
 impl FlowMemo {
@@ -1913,7 +1937,7 @@ fn declares_function_expression(hir: &File, target: FlowTarget) -> bool {
     };
     let (declaration, init) = (&hir[d], hir[d].init);
     init.is_some()
-        && (hir.is_js
+        && (hir.is_js()
             || matches!(
                 declaration.kind,
                 VarKind::Const | VarKind::Using | VarKind::AwaitUsing
@@ -2563,7 +2587,6 @@ impl<'p, 's> Checker<'p, 's> {
                 unresolved: std::cell::Cell::new(0),
                 at: e,
                 node: Node::NONE,
-                has_key: true,
                 unkeyed: usize::MAX,
                 satisfies: usize::MAX,
                 assigned: usize::MAX,
@@ -2630,11 +2653,6 @@ impl<'p, 's> Checker<'p, 's> {
         let inside = |outside: usize| path.len().checked_sub(outside).unwrap_or(usize::MAX);
         let (unkeyed, satisfies, assigned) =
             (inside(keyed), inside(unsatisfied), inside(unassigned));
-        let has_key = unkeyed == usize::MAX
-            && !matches!(
-                root,
-                Root::Super | Root::ImportMeta | Root::NewTarget(_) | Root::Other
-            );
         Reference {
             file,
             root,
@@ -2643,7 +2661,6 @@ impl<'p, 's> Checker<'p, 's> {
             unresolved: std::cell::Cell::new(unresolved),
             at: e,
             node: Node::NONE,
-            has_key,
             unkeyed,
             satisfies,
             assigned,
@@ -2917,17 +2934,16 @@ impl<'p, 's> Checker<'p, 's> {
                 return false;
             }
         }
-        reference.has_key
+        reference.has_key()
     }
 
-    /// `isMatchingReference` of `e` and the first `len` steps of `reference`. The source is the
-    /// reference, or `e` if `is_source`.
+    /// `isMatchingReference` of `e` and the first `len` steps of `reference`. `side` is that of `e`.
     fn matches_prefix(
         &mut self,
         reference: &Reference,
         len: usize,
         e: ExprId,
-        is_source: bool,
+        side: RelationSide,
     ) -> bool {
         let file = reference.file;
         let hir = self.hir(file);
@@ -2935,16 +2951,17 @@ impl<'p, 's> Checker<'p, 's> {
         loop {
             // At this point the reference is an assignment, which is only looked through in the
             // target.
-            if !is_source && remaining == reference.assigned {
+            if side == RelationSide::Target && remaining == reference.assigned {
                 return false;
             }
             // At this point it's an access, not a `satisfies`, which is only looked through in the
             // source.
-            let is_access = remaining != 0 && !(is_source && remaining == reference.satisfies);
+            let is_access = remaining != 0
+                && !(side == RelationSide::Source && remaining == reference.satisfies);
             match hir.checked_kind(at) {
                 ExprKind::NonNull(x) => at = x,
-                ExprKind::Assign { target, .. } if !is_source => at = target,
-                ExprKind::Satisfies { expr, .. } if is_source => at = expr,
+                ExprKind::Assign { target, .. } if side == RelationSide::Target => at = target,
+                ExprKind::Satisfies { expr, .. } if side == RelationSide::Source => at = expr,
                 ExprKind::Binary {
                     op: BinOp::Comma,
                     right,
@@ -2964,14 +2981,15 @@ impl<'p, 's> Checker<'p, 's> {
                     if !is_access {
                         return false;
                     }
-                    let source = if is_source {
-                        self.literal_key(file, index)
-                    } else {
-                        self.name_of_step(reference, remaining - 1)
+                    let source = match side {
+                        RelationSide::Source => self.literal_key(file, index),
+                        RelationSide::Target => self.name_of_step(reference, remaining - 1),
                     };
                     let target = match source {
                         None => None,
-                        Some(_) if is_source => self.name_of_step(reference, remaining - 1),
+                        Some(_) if side == RelationSide::Source => {
+                            self.name_of_step(reference, remaining - 1)
+                        }
                         Some(_) => self.literal_key(file, index),
                     };
                     let is_same_key = if target.is_some() {
@@ -2990,7 +3008,7 @@ impl<'p, 's> Checker<'p, 's> {
                     at = obj;
                 }
                 _ if remaining != 0 => return false,
-                _ if is_source && reference.satisfies == 0 => return false,
+                _ if side == RelationSide::Source && reference.satisfies == 0 => return false,
                 ExprKind::Ident(name) => {
                     return reference.root == self.root_of_identifier(file, at, name);
                 }
@@ -3005,7 +3023,7 @@ impl<'p, 's> Checker<'p, 's> {
 
     /// `isMatchingReference(reference, e)`
     pub(super) fn matches(&mut self, reference: &Reference, e: ExprId) -> bool {
-        self.matches_prefix(reference, reference.path.len(), e, false)
+        self.matches_prefix(reference, reference.path.len(), e, RelationSide::Target)
     }
 
     /// True if an entry of `flow_loops` pushed when `stack` had `depth` frames is on
@@ -3125,7 +3143,7 @@ impl<'p, 's> Checker<'p, 's> {
         let shortest = len - reference.accesses;
         while len > shortest {
             len -= 1;
-            if self.matches_prefix(reference, len, e, false) {
+            if self.matches_prefix(reference, len, e, RelationSide::Target) {
                 return true;
             }
         }
@@ -3140,8 +3158,9 @@ impl<'p, 's> Checker<'p, 's> {
     /// `optionalChainContainsReference(source, reference)`, where `source` is `e` without its
     /// parentheses. True if `e` is `reference?.a.b`, so if `e` has a value, so does the reference.
     fn optional_chain_contains(&mut self, reference: &Reference, e: ExprId) -> bool {
-        optional_chain_links(self.hir(reference.file), e)
-            .any(|link| self.matches_prefix(reference, reference.path.len(), link, true))
+        optional_chain_links(self.hir(reference.file), e).any(|link| {
+            self.matches_prefix(reference, reference.path.len(), link, RelationSide::Source)
+        })
     }
 
     /// Returns `e` as an access to a discriminant property of the reference, if it is one.
@@ -3756,7 +3775,7 @@ impl<'p, 's> Checker<'p, 's> {
         let [rest] = &sig_params[..] else {
             return declared;
         };
-        if !rest.rest {
+        if !rest.is_rest() {
             return declared;
         }
         let declared_rest = rest.ty;
@@ -4934,9 +4953,13 @@ impl<'p, 's> Checker<'p, 's> {
         }
         let constructor = self.get_type_of_expression(file, identifier);
         // `isFunctionType`, `isConstructorType`
-        let is_function =
-            self.is_object_type(constructor) && !self.signatures(constructor, false).is_empty();
-        if !is_function && self.signatures(constructor, true).is_empty() {
+        let is_function = self.is_object_type(constructor)
+            && !self.signatures(constructor, SignatureKind::Call).is_empty();
+        if !is_function
+            && self
+                .signatures(constructor, SignatureKind::Construct)
+                .is_empty()
+        {
             return ty;
         }
         let Some(candidate) = self.type_of_property(constructor, known::prototype) else {
@@ -5344,7 +5367,7 @@ impl<'p, 's> Checker<'p, 's> {
             return prototype;
         }
         let returns: Vec<TypeId> = self
-            .signatures(constructor, true)
+            .signatures(constructor, SignatureKind::Construct)
             .into_iter()
             .map(|s| {
                 let s = self.erased_sig(s);
@@ -5621,7 +5644,12 @@ impl<'p, 's> Checker<'p, 's> {
         // (`containsMissingType`).
         if reference.accesses != 0
             && self.contains_missing_type(ty)
-            && self.matches_prefix(reference, reference.path.len() - 1, right, false)
+            && self.matches_prefix(
+                reference,
+                reference.path.len() - 1,
+                right,
+                RelationSide::Target,
+            )
         {
             let key = self.get_type_of_expression(file, left);
             if let Some(key) = self.property_name_of_type(key)
@@ -5709,8 +5737,12 @@ impl<'p, 's> Checker<'p, 's> {
             && !is_parenthesized(hir, hir[c].callee)
         {
             let obj = self.reference_candidate(file, obj);
-            if self.matches_prefix(reference, reference.path.len() - 1, obj, false)
-                && self.atoms().bytes(name) == b"hasOwnProperty"
+            if self.matches_prefix(
+                reference,
+                reference.path.len() - 1,
+                obj,
+                RelationSide::Target,
+            ) && self.atoms().bytes(name) == b"hasOwnProperty"
                 && hir[c].args.len() == 1
                 && let Some(last) = self.name_of_step(reference, reference.path.len() - 1)
                 && let ExprKind::String(text) = hir[hir.id_at(hir[c].args, 0)].kind
@@ -6618,9 +6650,9 @@ impl<'p, 's> Checker<'p, 's> {
         prop: Option<&Prop>,
         prop_type: TypeId,
         error_node: FileSpan,
-        target: TargetKind,
+        target: AssignmentKind,
     ) -> TypeId {
-        if target.definite {
+        if target == AssignmentKind::Definite {
             cold_path();
             let is_optional = prop.is_some_and(|prop| prop.flags.contains(PropFlags::OPTIONAL));
             return self.remove_missing_type(prop_type, is_optional);
@@ -6651,7 +6683,7 @@ impl<'p, 's> Checker<'p, 's> {
             // "Return the declared type to reduce follow-on errors"
             return prop_type;
         }
-        if target.written {
+        if target != AssignmentKind::None {
             self.base_of_literal(flow_type)
         } else {
             flow_type
@@ -7685,7 +7717,7 @@ impl<'p, 's> Checker<'p, 's> {
         }
         self.flow_invocation_count += 1;
         let outer = std::mem::replace(&mut self.walk_declared, declared);
-        let is_name = walk.reference.path.is_empty() && walk.reference.has_key;
+        let is_name = walk.reference.path.is_empty() && walk.reference.has_key();
         let begun = (is_name && self.is_automatic_type(declared)).then(|| self.begin_memoizable());
         let is_kept = self.reads_types_alone
             && self.flow_memo.far_walk != Some(u32::MAX)
@@ -10448,7 +10480,7 @@ impl<'p, 's> Checker<'p, 's> {
     }
 
     fn says_what_its_argument_is(&mut self, function: TypeId) -> bool {
-        let [only] = self.signatures(function, false)[..] else {
+        let [only] = self.signatures(function, SignatureKind::Call)[..] else {
             return false;
         };
         (self.sig_predicate(only)).is_some_and(|predicate| !predicate.asserts)
@@ -10640,7 +10672,7 @@ impl<'p, 's> Checker<'p, 's> {
 
     /// `getExplicitThisType`: the declared type of `this`. Nothing is narrowed.
     fn explicit_this_type(&mut self, file: FileId, e: ExprId) -> Option<TypeId> {
-        let (class, is_static) = match self.this_container(file, e)? {
+        let (class, side) = match self.this_container(file, e)? {
             Err(class_container) => class_container,
             Ok(func) => {
                 let this_ty = self.hir(file)[func].this_ty(self.hir(file));
@@ -10668,14 +10700,13 @@ impl<'p, 's> Checker<'p, 's> {
                 let MemberOwner::Class(class) = self.bound(file).member_owner[m.idx()] else {
                     return None;
                 };
-                (class, self.hir(file)[m].flags.contains(Flags::STATIC))
+                (class, ClassSide::of(self.hir(file)[m].flags))
             }
         };
         let sym = self.class_sym(file, class);
-        Some(if is_static {
-            self.type_of_symbol(sym)
-        } else {
-            self.intern(TypeData::ThisParam(sym))
+        Some(match side {
+            ClassSide::Static => self.type_of_symbol(sym),
+            ClassSide::Instance => self.intern(TypeData::ThisParam(sym)),
         })
     }
 
@@ -11452,7 +11483,7 @@ impl<'p, 's> Checker<'p, 's> {
         func_type: TypeId,
         required_resolution: &mut bool,
     ) -> Option<SigId> {
-        let sigs = self.signatures(func_type, false);
+        let sigs = self.signatures(func_type, SignatureKind::Call);
         let sig = match sigs[..] {
             [only] if self.sig_type_params(only).is_empty() => only,
             _ => {
@@ -11832,26 +11863,29 @@ impl<'p, 's> Checker<'p, 's> {
         }
         let depth = self.stack.len();
         self.flow_memo.exhaustive_states_computing.push(depth);
-        let is_exhaustive = self.compute_exhaustive_switch_statement(file, stmt);
+        let coverage = self.compute_exhaustive_switch_statement(file, stmt);
         self.flow_memo.exhaustive_states_computing.pop();
         let links = self.flow_memo.switch_statement_links.entry((file, stmt));
         let links = links.or_default();
         if links.exhaustive_state == ExhaustiveState::Computing {
-            links.exhaustive_state = match is_exhaustive {
-                Some(true) => ExhaustiveState::True,
-                Some(false) => ExhaustiveState::False,
-                None => ExhaustiveState::Unknown,
+            links.exhaustive_state = match coverage {
+                SwitchCoverage::Exhaustive => ExhaustiveState::True,
+                SwitchCoverage::Partial => ExhaustiveState::False,
+                SwitchCoverage::Unresolved => ExhaustiveState::Unknown,
             };
         }
         links.exhaustive_state == ExhaustiveState::True
     }
 
-    /// `computeExhaustiveSwitchStatement`. True if the cases cover every possible value of the
-    /// `switch` expression. Returns `None` if a query was rejected, which never happens in tsgo.
-    fn compute_exhaustive_switch_statement(&mut self, file: FileId, stmt: StmtId) -> Option<bool> {
+    /// `computeExhaustiveSwitchStatement`
+    fn compute_exhaustive_switch_statement(
+        &mut self,
+        file: FileId,
+        stmt: StmtId,
+    ) -> SwitchCoverage {
         let hir = self.hir(file);
         let StmtKind::Switch { expr, cases } = hir[stmt].kind else {
-            return Some(false);
+            return SwitchCoverage::Partial;
         };
         if let ExprKind::Unary {
             op: UnOp::Typeof,
@@ -11860,50 +11894,54 @@ impl<'p, 's> Checker<'p, 's> {
             && !is_parenthesized(hir, expr)
         {
             let Some(witnesses) = self.switch_typeof_witnesses(file, cases) else {
-                return Some(false);
+                return SwitchCoverage::Partial;
             };
             let ty = self.type_of_expr_outside_loops(file, operand);
             let ty = self.base_constraint_of(ty).unwrap_or(ty);
             if ty == TypeId::UNRESOLVED {
-                return None;
+                return SwitchCoverage::Unresolved;
             }
             let not_equal = not_equal_facts_from_typeof_switch(&witnesses, 0, 0);
             // A type that can be anything is covered by all possible `typeof` results.
             if self.has_any_flag(ty) || ty == TypeId::UNKNOWN {
-                return Some(facts::ALL_TYPEOF_NE & not_equal == facts::ALL_TYPEOF_NE);
+                return SwitchCoverage::exhaustive_if(
+                    facts::ALL_TYPEOF_NE & not_equal == facts::ALL_TYPEOF_NE,
+                );
             }
             // `someType` tests `never` itself, which has no facts: the condition holds vacuously.
             if ty.is_never() {
-                return Some(not_equal != 0);
+                return SwitchCoverage::exhaustive_if(not_equal != 0);
             }
             let parts = self.parts(ty);
-            return Some(!(parts.iter()).any(|&m| self.type_facts(m, not_equal) == not_equal));
+            return SwitchCoverage::exhaustive_if(
+                !(parts.iter()).any(|&m| self.type_facts(m, not_equal) == not_equal),
+            );
         }
         let ty = self.type_of_expr_outside_loops(file, expr);
         if ty == TypeId::UNRESOLVED {
-            return None;
+            return SwitchCoverage::Unresolved;
         }
         let ty = self.base_constraint_of(ty).unwrap_or(ty);
         // `isLiteralType`
         if !self.is_every_type_unit(ty) {
-            return Some(false);
+            return SwitchCoverage::Partial;
         }
         let switch_types = self.get_switch_clause_types(file, stmt);
         if switch_types.contains(&TypeId::UNRESOLVED) {
-            return None;
+            return SwitchCoverage::Unresolved;
         }
         let is_neither_unit_type_nor_never = |&t: &TypeId| !self.is_unit(t) && !t.is_never();
         if switch_types.is_empty() || switch_types.iter().any(is_neither_unit_type_nor_never) {
-            return Some(false);
+            return SwitchCoverage::Partial;
         }
         // `eachTypeContainedIn`: by type identity, not by comparability.
         if switch_types.len() < 16 {
-            return Some(self.every_type(ty, |c, m| {
+            return SwitchCoverage::exhaustive_if(self.every_type(ty, |c, m| {
                 switch_types.contains(&c.with_freshness(m, false))
             }));
         }
         let switch_types: crate::util::FxHashSet<TypeId> = switch_types.iter().copied().collect();
-        Some(self.every_type(ty, |c, m| {
+        SwitchCoverage::exhaustive_if(self.every_type(ty, |c, m| {
             switch_types.contains(&c.with_freshness(m, false))
         }))
     }
@@ -12217,7 +12255,12 @@ impl<'p, 's> Checker<'p, 's> {
             && walk
                 .declared
                 .is_some_and(|declared| self.contains_missing_type(declared))
-            && self.matches_prefix(reference, reference.path.len() - 1, object, false)
+            && self.matches_prefix(
+                reference,
+                reference.path.len() - 1,
+                object,
+                RelationSide::Target,
+            )
     }
 
     /// `narrowType` by the test `e` for the access of `walk`, which nothing has narrowed: true if
